@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แบดมินตัน">
+<title>บันทึกเกมแบดมินตัน</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f5f5f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;color:#1a1a1a}
+.container{max-width:480px;margin:0 auto;padding:12px 12px 100px}
+h1{font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:14px;padding:4px 0}
+.add-row{display:flex;gap:6px;margin-bottom:16px}
+.add-row input{flex:1;min-width:0;height:42px;border:1px solid #ddd;border-radius:10px;padding:0 12px;font-size:15px;background:#fff}
+.add-row input:focus{outline:none;border-color:#378ADD}
+.add-row select{height:42px;border:1px solid #ddd;border-radius:10px;padding:0 8px;font-size:14px;background:#fff;min-width:90px}
+.add-row button{height:42px;padding:0 14px;border:none;border-radius:10px;background:#378ADD;color:#fff;font-size:15px;cursor:pointer;white-space:nowrap;font-weight:500}
+.add-row button:active{opacity:.8}
+
+.col-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.col-head{font-size:11px;font-weight:600;text-align:center;padding:5px 4px;border-radius:8px 8px 0 0}
+.lv1-h{background:#dbeafe;color:#1d4ed8}
+.lv2-h{background:#dcfce7;color:#166534}
+.lv3-h{background:#fee2e2;color:#991b1b}
+.col-body{border:1px solid #e5e5e5;border-top:none;border-radius:0 0 8px 8px;background:#fff;overflow:hidden}
+.prow{display:flex;align-items:center;gap:6px;padding:8px 8px;cursor:pointer;border-bottom:1px solid #f0f0f0;user-select:none}
+.prow:last-child{border-bottom:none}
+.prow:active{background:#f0f7ff}
+.prow.sel{background:#eff6ff}
+.prow.sel .pname{color:#1d4ed8;font-weight:600}
+.prow.sel .gnum{color:#1d4ed8}
+.avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.av1{background:#dbeafe;color:#1d4ed8}
+.av2{background:#dcfce7;color:#166534}
+.av3{background:#fee2e2;color:#991b1b}
+.pname{font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1a1a1a}
+.gnum{font-size:13px;font-weight:600;color:#666;min-width:18px;text-align:right}
+.del-btn{width:22px;height:22px;padding:0;border:none;background:none;color:#bbb;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:4px;flex-shrink:0;line-height:1}
+.del-btn:active{color:#dc2626;background:#fee2e2}
+.empty-col{font-size:12px;color:#bbb;padding:10px 6px;text-align:center}
+
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e5e5;padding:10px 12px 18px;max-width:480px;margin:0 auto}
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  .bottom-bar{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+.sel-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-height:28px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:500}
+.hint{font-size:12px;color:#aaa}
+.action-row{display:flex;gap:8px;align-items:center}
+.btn-rec{flex:1;height:44px;border:none;border-radius:10px;background:#22c55e;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn-rec:active{opacity:.8}
+.btn-rec:disabled{background:#e5e5e5;color:#aaa;cursor:not-allowed}
+.btn-clr{height:44px;padding:0 14px;border:1px solid #e5e5e5;border-radius:10px;background:#fff;color:#666;font-size:14px;cursor:pointer}
+.btn-clr:active{background:#f5f5f5}
+
+.log-section{margin-top:4px}
+.log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:0 2px}
+.log-title{font-size:12px;font-weight:600;color:#888}
+.btn-clr-log{font-size:12px;color:#aaa;background:none;border:none;cursor:pointer;padding:2px 4px}
+.log-list{display:flex;flex-direction:column;gap:5px}
+.log-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #f0f0f0}
+.log-num{font-size:11px;color:#bbb;min-width:16px;text-align:right;font-weight:500}
+.log-names{flex:1;font-size:13px;color:#1a1a1a}
+.log-time{font-size:11px;color:#bbb;white-space:nowrap}
+.log-del{width:20px;height:20px;padding:0;border:none;background:none;color:#ccc;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;border-radius:4px;line-height:1}
+.log-del:active{color:#dc2626}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏸 บันทึกเกมแบดมินตัน</h1>
+
+  <div class="add-row">
+    <input type="text" id="inp-name" placeholder="ชื่อผู้เล่น" maxlength="20">
+    <select id="inp-lv">
+      <option value="1">Level 1</option>
+      <option value="2" selected>Level 2</option>
+      <option value="3">Level 3</option>
+    </select>
+    <button onclick="addPlayer()">+ เพิ่ม</button>
+  </div>
+
+  <div class="col-grid">
+    <div><div class="col-head lv1-h">Level 1</div><div class="col-body" id="col-1"></div></div>
+    <div><div class="col-head lv2-h">Level 2</div><div class="col-body" id="col-2"></div></div>
+    <div><div class="col-head lv3-h">Level 3</div><div class="col-body" id="col-3"></div></div>
+  </div>
+
+  <div class="log-section" id="log-section" style="display:none">
+    <div class="log-header">
+      <span class="log-title">ประวัติการเล่น</span>
+      <button class="btn-clr-log" onclick="clearLog()">ล้างทั้งหมด</button>
+    </div>
+    <div class="log-list" id="log-list"></div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="sel-row" id="sel-row"><span class="hint">แตะชื่อเลือกผู้เล่น (สูงสุด 4 คน)</span></div>
+  <div class="action-row">
+    <button class="btn-clr" id="btn-clr" onclick="clearSel()" style="display:none">ล้าง</button>
+    <button class="btn-rec" id="btn-rec" onclick="recordGames()" disabled>+ เพิ่มเกม</button>
+  </div>
+</div>
+
+<script>
+let players=[];
+let sel=[];
+let log=[];
+try{players=JSON.parse(localStorage.getItem('bmt_p')||'[]')}catch(e){}
+try{log=JSON.parse(localStorage.getItem('bmt_l')||'[]')}catch(e){}
+
+function save(){
+  try{
+    localStorage.setItem('bmt_p',JSON.stringify(players));
+    localStorage.setItem('bmt_l',JSON.stringify(log));
+  }catch(e){}
+}
+
+function initials(n){return n.trim().slice(0,2).toUpperCase()}
+
+function timeStr(){
+  const d=new Date();
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+
+function render(){
+  [1,2,3].forEach(lv=>{
+    const col=document.getElementById('col-'+lv);
+    const g=players.filter(p=>p.level===lv).sort((a,b)=>a.name.localeCompare(b.name,'th'));
+    if(!g.length){col.innerHTML='<div class="empty-col">—</div>';return}
+    col.innerHTML=g.map(p=>`
+      <div class="prow${sel.includes(p.id)?' sel':''}" onclick="toggleSel('${p.id}')">
+        <div class="avatar av${lv}">${initials(p.name)}</div>
+        <span class="pname">${p.name}</span>
+        <span class="gnum">${p.games}</span>
+        <button class="del-btn" onclick="event.stopPropagation();delPlayer('${p.id}')" aria-label="ลบ">×</button>
+      </div>`).join('');
+  });
+  updateBar();
+  renderLog();
+}
+
+function updateBar(){
+  const row=document.getElementById('sel-row');
+  const rec=document.getElementById('btn-rec');
+  const clr=document.getElementById('btn-clr');
+  if(!sel.length){
+    row.innerHTML='<span class="hint">แตะชื่อเลือกผู้เล่น (สูงสุด 4 คน)</span>';
+    rec.disabled=true;clr.style.display='none';return;
+  }
+  row.innerHTML=sel.map(id=>{
+    const p=players.find(x=>x.id===id);
+    return p?`<span class="chip">${p.name}</span>`:'';
+  }).join('');
+  rec.disabled=false;clr.style.display='';
+}
+
+function renderLog(){
+  const sec=document.getElementById('log-section');
+  const list=document.getElementById('log-list');
+  if(!log.length){sec.style.display='none';return}
+  sec.style.display='';
+  list.innerHTML=log.slice().reverse().map((entry,ri)=>{
+    const i=log.length-1-ri;
+    return `<div class="log-row">
+      <span class="log-num">${log.length-ri}</span>
+      <span class="log-names">${entry.names.join(', ')}</span>
+      <span class="log-time">${entry.time}</span>
+      <button class="log-del" onclick="delLog(${i})" aria-label="ลบรายการ">×</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleSel(id){
+  const i=sel.indexOf(id);
+  if(i>=0){sel.splice(i,1)}
+  else{
+    if(sel.length>=4){
+      const btn=document.getElementById('btn-rec');
+      btn.textContent='เลือกได้สูงสุด 4 คน';
+      setTimeout(()=>{btn.textContent='+ เพิ่มเกม'},1200);
+      return;
+    }
+    sel.push(id);
+  }
+  render();
+}
+
+function clearSel(){sel=[];render()}
+
+function addPlayer(){
+  const n=document.getElementById('inp-name').value.trim();
+  if(!n){document.getElementById('inp-name').focus();return}
+  if(players.find(p=>p.name===n)){alert('มีชื่อนี้แล้ว');return}
+  const lv=parseInt(document.getElementById('inp-lv').value);
+  players.push({id:Date.now().toString(),name:n,level:lv,games:0});
+  save();
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-name').focus();
+  render();
+}
+
+function delPlayer(id){
+  if(!confirm('ลบผู้เล่นนี้?'))return;
+  players=players.filter(p=>p.id!==id);
+  sel=sel.filter(x=>x!==id);
+  save();render();
+}
+
+function recordGames(){
+  if(!sel.length)return;
+  const names=[];
+  sel.forEach(id=>{
+    const p=players.find(x=>x.id===id);
+    if(p){p.games++;names.push(p.name)}
+  });
+  log.push({names,time:timeStr()});
+  save();sel=[];render();
+}
+
+function delLog(i){
+  log.splice(i,1);
+  save();renderLog();
+}
+
+function clearLog(){
+  if(!confirm('ล้างประวัติทั้งหมด?'))return;
+  log=[];save();renderLog();
+}
+
+document.getElementById('inp-name').addEventListener('keydown',e=>{
+  if(e.key==='Enter')addPlayer();
+});
+
+render();
+</script>
+</body>
+</html>
